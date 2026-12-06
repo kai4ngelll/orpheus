@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070403">
-  <title>ORPHEUS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Album ORPHEUS</title>
 
   
   <style>
@@ -19,14 +20,7 @@
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    html {
-      background: var(--bg);
-      scroll-behavior: smooth;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: clip;
-      overscroll-behavior-x: none;
-    }
+    html { background: var(--bg); scroll-behavior: smooth; width: 100%; max-width: 100%; overflow-x: clip; }
 
     body {
       margin: 0;
@@ -40,27 +34,6 @@
     }
 
     ::selection { background: #bfa180; color: var(--bg); }
-
-    img, svg, video, canvas, iframe {
-      max-width: 100%;
-    }
-
-    .stage, .content {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .content {
-      overflow-x: clip;
-    }
-
-    .track {
-      max-width: 100%;
-      touch-action: pan-x pan-y;
-    }
-
-
 
     #grain {
       position: fixed;
@@ -93,7 +66,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 3svh 0 4svh;
+      padding: calc(3svh + var(--tg-content-safe-area-inset-top, 0px)) 0 4svh;
       position: relative;
     }
 
@@ -585,20 +558,39 @@
     <div class="out"><a id="out" href="#" target="_blank" rel="noopener">Открыть на YouTube</a></div>
   </div>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     (function () {
-      var app = window.Telegram && window.Telegram.WebApp;
-      if (!app) return;
-      app.ready();
-      app.expand();
-      try {
-        app.setHeaderColor("#070403");
-        app.setBackgroundColor("#070403");
-        if (app.setBottomBarColor) app.setBottomBarColor("#070403");
-      } catch (e) {}
-    })();
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          tg.setHeaderColor('#070403');
+          tg.setBackgroundColor('#070403');
+          if (tg.setBottomBarColor) tg.setBottomBarColor('#070403');
 
+          function updateTelegramInsets() {
+            var inset = tg.contentSafeAreaInset && tg.contentSafeAreaInset.top;
+            if (typeof inset !== 'number' || !inset) {
+              inset = tg.safeAreaInset && tg.safeAreaInset.top;
+            }
+            document.documentElement.style.setProperty('--tg-content-safe-area-inset-top',
+              (typeof inset === 'number' ? inset : 0) + 'px');
+          }
+
+          updateTelegramInsets();
+          if (tg.onEvent) {
+            tg.onEvent('safeAreaChanged', updateTelegramInsets);
+            tg.onEvent('contentSafeAreaChanged', updateTelegramInsets);
+            tg.onEvent('fullscreenChanged', updateTelegramInsets);
+          }
+
+          if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen) {
+            tg.requestFullscreen();
+          }
+        } catch (e) {}
+      }
+    })();
   </script>
   <script>
     (function () {
